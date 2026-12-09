@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF8F5">
+<title>Lakera — Kėbulų remontas ir dažymas Klaipėdoje</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FAF8F5; --bg2:#F1EEE9; --card:#FFFFFF; --line:#E6E1DA;
+    --text:#16181C; --muted:#5B616B; --dim:#8A9099;
+    --red:#E3121B; --red2:#FF3B30; --warm:#FFE9E3;
+    --shadow:0 1px 2px rgba(22,24,28,.04),0 12px 32px -14px rgba(22,24,28,.18);
+    --shadow-lg:0 2px 6px rgba(22,24,28,.05),0 30px 60px -24px rgba(22,24,28,.28);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+  .eyebrow{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:14px;letter-spacing:.22em;text-transform:uppercase;color:var(--red);display:flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:28px;height:2px;background:var(--red)}
+  h2{font-family:"Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;font-size:clamp(34px,5vw,58px);line-height:.98;letter-spacing:.005em;margin-top:12px}
+  .lead{color:var(--muted);font-size:17px;max-width:620px;margin-top:14px}
+  section{padding:100px 0;position:relative}
+  section.alt{background:var(--bg2)}
+
+  .demo{background:var(--text);color:#fff;text-align:center;font-size:12px;font-weight:600;padding:6px 12px;letter-spacing:.02em}
+
+  /* ===== CURSOR ===== */
+  .cur-dot,.cur-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;border-radius:50%;transform:translate(-50%,-50%);opacity:0;transition:opacity .3s}
+  .cur-dot{width:8px;height:8px;background:var(--red)}
+  .cur-ring{width:38px;height:38px;border:1.5px solid rgba(227,18,27,.55);transition:width .25s,height .25s,background .25s,border-color .25s,opacity .3s}
+  .cur-ring.hover{width:70px;height:70px;background:rgba(227,18,27,.08);border-color:rgba(227,18,27,.3)}
+  .cur-ring.drag{width:86px;height:86px;background:rgba(227,18,27,.9);border-color:transparent}
+  .cur-ring.drag::after{content:"⟷";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:22px;font-weight:700}
+  body.has-cursor .cur-dot,body.has-cursor .cur-ring{opacity:1}
+  @media (hover:hover) and (pointer:fine){ body.has-cursor, body.has-cursor a, body.has-cursor button, body.has-cursor summary, body.has-cursor .file{cursor:none} }
+
+  /* ===== NAV ===== */
+  header.nav{position:sticky;top:0;z-index:50;background:rgba(250,248,245,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s, box-shadow .3s}
+  header.nav.scrolled{border-color:var(--line);box-shadow:0 8px 30px -20px rgba(0,0,0,.25)}
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:70px;gap:16px}
+  .logo{display:flex;align-items:center;gap:10px}
+  .logo .mark{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,var(--red2),#A50C14);display:grid;place-items:center;box-shadow:0 8px 18px -8px rgba(227,18,27,.8),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .4s}
+  .logo:hover .mark{transform:rotate(-12deg) scale(1.08)}
+  .logo .mark svg{width:20px;height:20px}
+  .logo .name{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:26px;letter-spacing:.08em;text-transform:uppercase;line-height:1}
+  .logo .sub{display:block;font-family:Inter,sans-serif;font-size:10.5px;letter-spacing:.14em;color:var(--dim);font-weight:600;margin-top:2px}
+  .links{display:flex;gap:26px;font-size:14px;font-weight:500;color:var(--muted)}
+  .links a{position:relative;padding:4px 0;transition:color .2s}
+  .links a::after{content:"";position:absolute;left:0;bottom:-2px;height:2px;width:100%;background:var(--red);transform:scaleX(0);transform-origin:right;transition:transform .3s}
+  .links a:hover{color:var(--text)}
+  .links a:hover::after{transform:scaleX(1);transform-origin:left}
+  .navr{display:flex;align-items:center;gap:10px}
+  .lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+  .lang button{background:none;border:0;color:var(--muted);font:600 12px Inter,sans-serif;padding:6px 11px;cursor:pointer}
+  .lang button[aria-pressed="true"]{background:var(--text);color:#fff}
+
+  .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:700;font-size:15px;padding:15px 24px;border-radius:999px;border:1px solid transparent;cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1), background .2s, box-shadow .2s;overflow:hidden;will-change:transform}
+  .btn.red{background:var(--red);color:#fff;box-shadow:0 12px 30px -10px rgba(227,18,27,.6)}
+  .btn.red:hover{background:var(--red2);box-shadow:0 18px 36px -12px rgba(227,18,27,.7)}
+  .btn.red::before{content:"";position:absolute;inset:0;background:radial-gradient(120px circle at var(--bx,50%) var(--by,50%),rgba(255,255,255,.35),transparent 60%);opacity:0;transition:opacity .2s}
+  .btn.red:hover::before{opacity:1}
+  .btn.ghost{border-color:rgba(22,24,28,.18);color:var(--text);background:rgba(255,255,255,.7);backdrop-filter:blur(6px)}
+  .btn.ghost:hover{background:#fff;border-color:rgba(22,24,28,.3)}
+  .btn.sm{padding:10px 18px;font-size:14px}
+  .btn svg{width:18px;height:18px;position:relative}
+  .btn span{position:relative}
+
+  /* ===== HERO ===== */
+  .hero{position:relative;min-height:calc(100vh - 100px);display:flex;align-items:center;overflow:hidden;padding:0;background:var(--bg)}
+  .hero .bg{position:absolute;inset:-40px;background:url("https://images.unsplash.com/photo-1645400379459-f6fd3d963fd4?w=2000&q=75&auto=format&fit=crop") center 60%/cover no-repeat;transition:transform .2s ease-out;will-change:transform}
+  .hero .veil{position:absolute;inset:0;background:
+     linear-gradient(90deg,rgba(250,248,245,.97) 0%,rgba(250,248,245,.88) 38%,rgba(250,248,245,.25) 70%,rgba(250,248,245,0) 100%),
+     linear-gradient(0deg,var(--bg) 0%,transparent 30%)}
+  .hero .spot{position:absolute;inset:0;pointer-events:none;background:radial-gradient(500px circle at var(--hx,70%) var(--hy,40%),rgba(255,59,48,.16),transparent 60%);transition:background .1s}
+  .hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .hero .wrap{position:relative;padding-top:90px;padding-bottom:80px;width:100%}
+  .hero h1{font-family:"Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;font-size:clamp(52px,9vw,112px);line-height:.88;letter-spacing:-.005em;margin-top:18px;max-width:900px}
+  .hero h1 em{font-style:normal;color:var(--red);background:linear-gradient(90deg,var(--red),#FF7A45,var(--red));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+  @keyframes shine{to{background-position:-200% 0}}
+  .hero p.lead{font-size:19px;color:#3E434B}
+  .hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:56px;border:1px solid rgba(255,255,255,.8);border-radius:18px;background:rgba(255,255,255,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);max-width:880px;box-shadow:var(--shadow-lg)}
+  .stat{padding:20px 22px;border-right:1px solid var(--line)}
+  .stat:last-child{border-right:0}
+  .stat b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:42px;font-weight:800;line-height:1;color:var(--text)}
+  .stat b small{font-size:22px;color:var(--red)}
+  .stat span{font-size:13px;color:var(--muted)}
+  .scrollhint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:26px;height:42px;border:2px solid rgba(22,24,28,.25);border-radius:14px}
+  .scrollhint::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--red);animation:wheel 1.6s infinite}
+  @keyframes wheel{0%{opacity:0;transform:translateY(-4px)}40%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
+
+  /* ===== MARQUEE ===== */
+  .marquee{background:var(--red);color:#fff;overflow:hidden;padding:16px 0;transform:rotate(-1.2deg) scale(1.02);margin:-8px 0;position:relative;z-index:2;box-shadow:0 18px 40px -20px rgba(227,18,27,.8)}
+  .marquee .track{display:flex;gap:44px;width:max-content;animation:mq 28s linear infinite;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+  .marquee .track span::after{content:"✦";margin-left:44px;opacity:.6}
+  .marquee:hover .track{animation-play-state:paused}
+  @keyframes mq{to{transform:translateX(-50%)}}
+
+  /* ===== SERVICES ===== */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:50px}
+  .tilt{transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s;will-change:transform}
+  .svc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+  .svc:hover{box-shadow:var(--shadow-lg)}
+  .svc .ph{position:relative;height:170px;overflow:hidden;background:linear-gradient(135deg,#F4D7D2,#EDE6DE)}
+  .svc .ph img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+  .svc:hover .ph img{transform:scale(1.08)}
+  .svc .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.35),transparent 55%)}
+  .svc .no{position:absolute;left:16px;bottom:12px;z-index:1;font-family:"Barlow Condensed",sans-serif;font-weight:800;color:#fff;font-size:30px;letter-spacing:.04em;line-height:1}
+  .svc .body{padding:20px 22px 22px}
+  .svc .glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.45),transparent 45%);opacity:0;transition:opacity .3s;z-index:2;mix-blend-mode:soft-light}
+  .svc:hover .glare{opacity:1}
+  .svc h3{font-family:"Barlow Condensed",sans-serif;font-weight:700;text-transform:uppercase;font-size:25px;line-height:1.05}
+  .svc p{color:var(--muted);font-size:14.5px;margin-top:8px;min-height:66px}
+  .svc .price{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .svc .price small{color:var(--dim);font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+  .svc .price b{font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:800;color:var(--red)}
+
+  /* ===== FEATURE SPLIT ===== */
+  .split{display:grid;grid-template-columns:1.05fr 1fr;gap:64px;align-items:center}
+  .imgstack{position:relative;aspect-ratio:4/5}
+  .imgstack .main{position:absolute;inset:0 12% 10% 0;border-radius:22px;overflow:hidden;box-shadow:var(--shadow-lg);background:#EDE6DE}
+  .imgstack .sub{position:absolute;right:0;bottom:0;width:48%;aspect-ratio:1;border-radius:18px;overflow:hidden;border:6px solid var(--bg);box-shadow:var(--shadow-lg);background:#EDE6DE}
+  .imgstack img{width:100%;height:100%;object-fit:cover}
+  .imgstack .layer{transition:transform .3s ease-out;will-change:transform}
+  .imgstack .badge{position:absolute;left:-14px;top:28px;background:#fff;border-radius:16px;padding:14px 18px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow-lg);z-index:3}
+  .imgstack .badge b{font-family:"Barlow Condensed",sans-serif;font-size:40px;font-weight:800;color:var(--red);line-height:1}
+  .imgstack .badge span{font-size:13px;color:var(--muted);line-height:1.3}
+  .checks{list-style:none;margin-top:28px;display:grid;gap:10px}
+  .checks li{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:14px;transition:background .25s, transform .25s}
+  .checks li:hover{background:#fff;transform:translateX(6px);box-shadow:var(--shadow)}
+  .checks li i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--warm);display:grid;place-items:center;margin-top:1px}
+  .checks li i svg{width:14px;height:14px}
+  .checks b{display:block;font-size:16px;color:var(--text)}
+  .checks span{font-size:14.5px;color:var(--muted)}
+
+  /* ===== BEFORE / AFTER ===== */
+  .ba{position:relative;margin-top:46px;aspect-ratio:16/8;border-radius:22px;overflow:hidden;box-shadow:var(--shadow-lg);user-select:none;touch-action:pan-y;background:#ddd}
+  .ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+  .ba .before{filter:grayscale(.75) contrast(.75) brightness(.92) sepia(.25) blur(.6px);clip-path:inset(0 calc(100% - var(--pos,50%)) 0 0)}
+  .ba .handle{position:absolute;top:0;bottom:0;left:var(--pos,50%);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+  .ba .handle::after{content:"⟷";position:absolute;top:50%;left:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#fff;color:var(--red);display:grid;place-items:center;font-size:22px;font-weight:700;box-shadow:var(--shadow-lg)}
+  .ba .tag{position:absolute;top:18px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:rgba(255,255,255,.9);padding:7px 12px;border-radius:999px}
+  .ba .tag.l{left:18px}.ba .tag.r{right:18px;background:var(--red);color:#fff}
+
+  /* ===== PROCESS ===== */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:50px}
+  .step{padding:26px 22px;background:#fff;border:1px solid var(--line);border-radius:18px;position:relative;overflow:hidden;box-shadow:var(--shadow);transition:transform .3s, box-shadow .3s}
+  .step:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg)}
+  .step::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--red),#FF8A4C);transform:scaleX(0);transform-origin:left;transition:transform .4s}
+  .step:hover::before{transform:scaleX(1)}
+  .step .n{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:64px;line-height:1;color:transparent;-webkit-text-stroke:1.5px #D8D2CA;transition:color .3s, -webkit-text-stroke-color .3s}
+  .step:hover .n{color:var(--red);-webkit-text-stroke-color:var(--red)}
+  .step h3{font-family:"Barlow Condensed",sans-serif;font-weight:700;text-transform:uppercase;font-size:23px;margin-top:8px}
+  .step p{font-size:14.5px;color:var(--muted);margin-top:8px}
+
+  /* ===== GALLERY ===== */
+  .gal{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:250px 250px;gap:14px;margin-top:46px}
+  .gal figure{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#F4D7D2,#EDE6DE);box-shadow:var(--shadow)}
+  .gal figure:first-child{grid-row:1/3}
+  .gal img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+  .gal figure:hover img{transform:scale(1.08)}
+  .gal figure::after{content:"";position:absolute;inset:0;background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.25),transparent 50%);opacity:0;transition:opacity .3s}
+  .gal figure:hover::after{opacity:1}
+  .gal figcaption{position:absolute;left:14px;bottom:14px;z-index:1;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.92);padding:6px 11px;border-radius:999px;color:var(--text);transform:translateY(6px);opacity:.9;transition:transform .3s, opacity .3s}
+  .gal figure:hover figcaption{transform:none;opacity:1}
+  .gal-note{margin-top:14px;font-size:13px;color:var(--dim)}
+
+  /* ===== REVIEWS ===== */
+  .rev{display:grid;grid-template-columns:300px 1fr;gap:24px;margin-top:46px;align-items:stretch}
+  .score{position:relative;overflow:hidden;background:linear-gradient(150deg,var(--red2),#B30E16);color:#fff;border-radius:22px;padding:30px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 24px 50px -24px rgba(227,18,27,.8)}
+  .score::before{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.12)}
+  .score b{font-family:"Barlow Condensed",sans-serif;font-size:96px;font-weight:800;line-height:.9;position:relative}
+  .score .stars{color:#FFD54A;font-size:24px;letter-spacing:3px;margin-top:8px;position:relative}
+  .score span{color:rgba(255,255,255,.85);font-size:14px;margin-top:8px;position:relative}
+  .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .theme{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow)}
+  .theme .ic{width:46px;height:46px;border-radius:14px;background:var(--warm);display:grid;place-items:center;font-size:22px;transition:transform .4s}
+  .theme:hover .ic{transform:rotate(-10deg) scale(1.12)}
+  .theme h3{font-size:17px;margin-top:14px;color:var(--text)}
+  .theme p{font-size:14px;color:var(--muted);margin-top:6px}
+
+  /* ===== FAQ ===== */
+  .faq{margin-top:40px;display:grid;gap:10px;max-width:860px}
+  details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 22px;transition:box-shadow .25s, border-color .25s}
+  details:hover{border-color:#D8D2CA}
+  details[open]{box-shadow:var(--shadow);border-color:rgba(227,18,27,.35)}
+  summary{list-style:none;cursor:pointer;padding:20px 0;font-weight:600;font-size:16px;display:flex;justify-content:space-between;gap:16px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-size:24px;line-height:1;color:var(--red);transition:transform .25s}
+  details[open] summary::after{transform:rotate(45deg)}
+  details p{color:var(--muted);font-size:15px;padding:0 0 20px}
+
+  /* ===== CONTACT ===== */
+  #contact{background:linear-gradient(180deg,var(--bg) 0%,var(--warm) 100%)}
+  .contact{display:grid;grid-template-columns:1fr 1.1fr;gap:48px}
+  .info{display:grid;gap:14px;margin-top:28px}
+  .info div{display:flex;gap:14px;align-items:center;font-size:15.5px}
+  .info i{flex:none;width:46px;height:46px;border-radius:14px;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center}
+  .info i svg{width:19px;height:19px}
+  .info small{display:block;color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+  .contact .pic{margin-top:30px;border-radius:20px;overflow:hidden;aspect-ratio:16/9;box-shadow:var(--shadow-lg);background:#EDE6DE}
+  .contact .pic img{width:100%;height:100%;object-fit:cover}
+  form{background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:var(--shadow-lg)}
+  form h3{font-family:"Barlow Condensed",sans-serif;font-weight:700;text-transform:uppercase;font-size:30px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:14px 0 6px;letter-spacing:.02em}
+  input,select,textarea{width:100%;background:#FAF8F5;border:1px solid var(--line);border-radius:10px;color:var(--text);font:15px Inter,sans-serif;padding:12px 13px;outline:none;transition:border-color .2s, box-shadow .2s, background .2s}
+  input:focus,select:focus,textarea:focus{border-color:var(--red);background:#fff;box-shadow:0 0 0 4px rgba(227,18,27,.1)}
+  textarea{min-height:96px;resize:vertical}
+  .file{border:1.5px dashed #D3CCC3;border-radius:10px;padding:18px;text-align:center;color:var(--muted);font-size:14px;cursor:pointer;transition:border-color .2s, background .2s}
+  .file:hover{border-color:var(--red);background:var(--warm)}
+  form .btn{width:100%;margin-top:18px}
+  .formnote{font-size:12.5px;color:var(--dim);margin-top:10px;text-align:center}
+  .sent{display:none;margin-top:12px;padding:12px;border-radius:10px;background:rgba(52,199,89,.12);border:1px solid rgba(52,199,89,.4);color:#1E7D3A;font-size:14px;text-align:center}
+
+  footer{background:var(--text);color:#A3A8B0;padding:34px 0 90px;font-size:13px}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  /* ===== REVEAL ===== */
+  .rv{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1)}
+  .rv.in{opacity:1;transform:none}
+
+  .mcall{display:none}
+
+  @media (max-width:900px){
+    .links{display:none}
+    .grid3,.themes{grid-template-columns:1fr}
+    .split,.contact,.rev{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr 1fr}
+    .stats{grid-template-columns:1fr 1fr}
+    .stat:nth-child(2){border-right:0}
+    .stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+    .gal{grid-template-columns:1fr 1fr;grid-template-rows:200px 160px 160px}
+    .gal figure:first-child{grid-column:1/3;grid-row:auto}
+    .ba{aspect-ratio:4/3}
+    section{padding:70px 0}
+    .navr .btn.sm{display:none}
+    .hero .veil{background:linear-gradient(90deg,rgba(250,248,245,.95),rgba(250,248,245,.8)),linear-gradient(0deg,var(--bg) 0%,transparent 30%)}
+    .mcall{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;gap:8px}
+    .mcall .btn{flex:1;padding:14px 10px}
+    .row2{grid-template-columns:1fr}
+    .imgstack{aspect-ratio:1}
+    .scrollhint{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .rv{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="cur-dot"></div><div class="cur-ring"></div>
+
+<div class="demo" data-en="Demo concept prepared for Lakera — content and contact details to be confirmed">Demonstracinė koncepcija Lakera — turinys ir kontaktai bus patikslinti</div>
+
+<header class="nav">
+  <div class="wrap">
+    <a href="#top" class="logo">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c4-1 6-4 7-8l2-6 5 5-6 2c-4 1-7 3-8 7z"/><path d="M14 6l4 4"/></svg></span>
+      <span><span class="name">Lakera</span><span class="sub" data-en="BODY REPAIR · PAINT">KĖBULAI · DAŽYMAS</span></span>
+    </a>
+    <nav class="links">
+      <a href="#services" data-en="Services">Paslaugos</a>
+      <a href="#why" data-en="Why us">Kodėl mes</a>
+      <a href="#process" data-en="Process">Procesas</a>
+      <a href="#work" data-en="Our work">Darbai</a>
+      <a href="#reviews" data-en="Reviews">Atsiliepimai</a>
+      <a href="#contact" data-en="Contact">Kontaktai</a>
+    </nav>
+    <div class="navr">
+      <div class="lang"><button data-lang="lt">LT</button><button data-lang="en">EN</button></div>
+      <a href="#contact" class="btn red sm magnet" data-en="Get a quote">Gauti kainą</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="bg"></div>
+  <div class="veil"></div>
+  <div class="spot"></div>
+  <canvas id="spray"></canvas>
+  <div class="wrap">
+    <div class="eyebrow rv" data-en="Body repair & paint · Klaipėda">Kėbulų remontas ir dažymas · Klaipėda</div>
+    <h1 class="rv"><span data-en="Factory finish.">Gamyklinė</span> <em data-en="Every time.">kokybė.</em><br><span data-en="Fair price.">Sąžininga kaina.</span></h1>
+    <p class="lead rv" data-en="13 years of body repair, dent removal and painting in our own paint booth. Send a photo of the damage — get a price the same day.">13 metų patirtis kėbulų remonte, įlenkimų taisyme ir dažyme nuosavoje dažymo kameroje. Atsiųskite pažeidimo nuotrauką — kainą sužinosite tą pačią dieną.</p>
+    <div class="cta rv">
+      <a href="#contact" class="btn red magnet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M8 5l1.5-2h5L16 5"/></svg>
+        <span data-en="Send a photo for a quote">Atsiųsti nuotrauką kainai</span></a>
+      <a href="tel:+37060000000" class="btn ghost magnet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+        <span data-en="Call us">Skambinti</span></a>
+    </div>
+    <div class="stats rv">
+      <div class="stat"><b><span class="count" data-to="4.9" data-dec="1">0</span><small>★</small></b><span data-en="43 customer reviews">43 klientų atsiliepimai</span></div>
+      <div class="stat"><b><span class="count" data-to="13">0</span><small>+</small></b><span data-en="years of experience">metų patirtis</span></div>
+      <div class="stat"><b><span class="count" data-to="100">0</span><small>km</small></b><span data-en="we come to you">atvykstame iki</span></div>
+      <div class="stat"><b>−<span class="count" data-to="5">0</span><small>%</small></b><span data-en="discount on first order">nuolaida pirmam užsakymui</span></div>
+    </div>
+  </div>
+  <div class="scrollhint"></div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="track">
+  <span data-en="Body repair">Kėbulų remontas</span><span data-en="Painting">Dažymas</span><span data-en="Paintless dent repair">Meninis lyginimas</span><span data-en="Bumpers">Bamperiai</span><span data-en="Rust removal">Rūdžių šalinimas</span><span data-en="Headlights">Žibintai</span><span data-en="Mobile service">Mobilus servisas</span>
+  <span data-en="Body repair">Kėbulų remontas</span><span data-en="Painting">Dažymas</span><span data-en="Paintless dent repair">Meninis lyginimas</span><span data-en="Bumpers">Bamperiai</span><span data-en="Rust removal">Rūdžių šalinimas</span><span data-en="Headlights">Žibintai</span><span data-en="Mobile service">Mobilus servisas</span>
+</div></div>
+
+<section id="services">
+  <div class="wrap">
+    <div class="eyebrow rv" data-en="Services & prices">Paslaugos ir kainos</div>
+    <h2 class="rv" data-en="Everything your body panels need">Viskas, ko reikia jūsų kėbului</h2>
+    <p class="lead rv" data-en="Transparent starting prices. The final price is agreed before we start — no surprises.">Aiškios pradinės kainos. Galutinę kainą suderiname prieš pradedant darbus — be staigmenų.</p>
+    <div class="grid3">
+      <div class="svc tilt rv"><div class="glare"></div><div class="ph"><img src="https://images.unsplash.com/photo-1727893359929-9980a2171105?w=700&q=70&auto=format&fit=crop" alt="" loading="lazy" onerror="this.remove()"><div class="no">01</div></div><div class="body"><h3 data-en="Body repair & restoration">Kėbulo detalių remontas</h3><p data-en="Doors, wings, sills and panels repaired and restored to original shape.">Durys, sparnai, slenksčiai ir kitos detalės — atstatomos į gamyklinę formą.</p><div class="price"><small data-en="from">nuo</small><b>€100</b></div></div></div>
+      <div class="svc tilt rv"><div class="glare"></div><div class="ph"><img src="https://images.unsplash.com/photo-1786489785858-b64715400a37?w=700&q=70&auto=format&fit=crop" alt="" loading="lazy" onerror="this.remove()"><div class="no">02</div></div><div class="body"><h3 data-en="Car painting">Automobilių dažymas</h3><p data-en="Single panels or full respray in our paint booth with premium paints and lacquer.">Atskiros detalės arba visas automobilis — dažymo kameroje, su aukštos kokybės dažais ir laku.</p><div class="price"><small data-en="price">kaina</small><b style="font-size:22px" data-en="On request">Pagal užklausą</b></div></div></div>
+      <div class="svc tilt rv"><div class="glare"></div><div class="ph"><img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=700&q=70&auto=format&fit=crop" alt="" loading="lazy" onerror="this.remove()"><div class="no">03</div></div><div class="body"><h3 data-en="Paintless dent repair">Meninis lyginimas (PDR)</h3><p data-en="Hail and parking dents removed without repainting — original paint stays.">Krušos ir parkavimo įlenkimai pašalinami nedažant — originalūs dažai išlieka.</p><div class="price"><small data-en="from">nuo</small><b>€20</b></div></div></div>
+      <div class="svc tilt rv"><div class="glare"></div><div class="ph"><img src="https://images.unsplash.com/photo-1786489785778-a163f38b7c87?w=700&q=70&auto=format&fit=crop" alt="" loading="lazy" onerror="this.remove()"><div class="no">04</div></div><div class="body"><h3 data-en="Bumper repair">Bamperių remontas</h3><p data-en="Cracks soldered, welded and straightened — cheaper than a new bumper.">Įtrūkimai lituojami, virinami ir tiesinami — pigiau nei naujas bamperis.</p><div class="price"><small data-en="from">nuo</small><b>€150</b></div></div></div>
+      <div class="svc tilt rv"><div class="glare"></div><div class="ph"><img src="https://images.unsplash.com/photo-1632823469901-5d2cfff5ba50?w=700&q=70&auto=format&fit=crop" alt="" loading="lazy" onerror="this.remove()"><div class="no">05</div></div><div class="body"><h3 data-en="Rust & corrosion repair">Rūdžių šalinimas</h3><p data-en="Rust removed to bare metal, treated and protected with primer so it doesn't come back.">Rūdys pašalinamos iki metalo, apdorojamos ir padengiamos apsauginiu gruntu.</p><div class="price"><small data-en="from">nuo</small><b>€100</b></div></div></div>
+      <div class="svc tilt rv"><div class="glare"></div><div class="ph"><img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=700&q=70&auto=format&fit=crop" alt="" loading="lazy" onerror="this.remove()"><div class="no">06</div></div><div class="body"><h3 data-en="Headlight restoration">Žibintų poliravimas</h3><p data-en="Yellowed headlights polished and lacquered — clear again and safer at night.">Pageltę žibintai poliruojami ir lakuojami — vėl skaidrūs ir saugesni naktį.</p><div class="price"><small data-en="from">nuo</small><b>€50</b></div></div></div>
+      <div class="svc tilt rv"><div class="glare"></div><div class="ph"><img src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=700&q=70&auto=format&fit=crop" alt="" loading="lazy" onerror="this.remove()"><div class="no">07</div></div><div class="body"><h3 data-en="Gyspot straightening">Lyginimas Gyspot įranga</h3><p data-en="Dents pulled from outside with spot-welding equipment — no panel removal.">Įlenkimai ištraukiami iš išorės, nenuimant detalių.</p><div class="price"><small data-en="from">nuo</small><b>€50</b></div></div></div>
+      <div class="svc tilt rv"><div class="glare"></div><div class="ph"><img src="https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=700&q=70&auto=format&fit=crop" alt="" loading="lazy" onerror="this.remove()"><div class="no">08</div></div><div class="body"><h3 data-en="Mobile painting">Mobilus dažymas</h3><p data-en="Small repairs and painting at your location within 100 km of Klaipėda.">Smulkus remontas ir dažymas pas jus — iki 100 km nuo Klaipėdos.</p><div class="price"><small data-en="from">nuo</small><b>€100</b></div></div></div>
+      <div class="svc tilt rv"><div class="glare"></div><div class="ph"><img src="https://images.unsplash.com/photo-1487754180451-c456f719a1fc?w=700&q=70&auto=format&fit=crop" alt="" loading="lazy" onerror="this.remove()"><div class="no">09</div></div><div class="body"><h3 data-en="Hourly body work">Darbai valandiniu tarifu</h3><p data-en="Complex corrosion and restoration jobs priced fairly by the hour.">Sudėtingi korozijos ir restauravimo darbai — sąžiningai, valandiniu įkainiu.</p><div class="price"><small data-en="from">nuo</small><b>€50<span style="font-size:18px;color:var(--muted)">/h</span></b></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="why" class="alt">
+  <div class="wrap split">
+    <div class="imgstack rv" id="stack">
+      <div class="main layer" data-depth="12"><img src="https://images.unsplash.com/photo-1786489785858-b64715400a37?w=1100&q=75&auto=format&fit=crop" alt="" loading="lazy" onerror="this.remove()"></div>
+      <div class="sub layer" data-depth="-22"><img src="https://images.unsplash.com/photo-1795165315793-854d5acb90c7?w=600&q=75&auto=format&fit=crop" alt="" loading="lazy" onerror="this.remove()"></div>
+      <div class="badge layer" data-depth="-34"><b>13</b><span data-en="years of hands-on<br>body work">metų darbo<br>su kėbulais</span></div>
+    </div>
+    <div>
+      <div class="eyebrow rv" data-en="Why Lakera">Kodėl Lakera</div>
+      <h2 class="rv" data-en="Done once. Done right.">Padaryta vieną kartą. Padaryta gerai.</h2>
+      <ul class="checks">
+        <li class="rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="#E3121B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></i><div><b data-en="Own paint booth">Nuosava dažymo kamera</b><span data-en="Dust-free, temperature-controlled painting for a smooth, factory-like finish.">Dažymas be dulkių, kontroliuojamoje temperatūroje — lygus, gamyklinis paviršius.</span></div></li>
+        <li class="rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="#E3121B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></i><div><b data-en="Proven materials">Patikrintos medžiagos</b><span data-en="Quality paints, primers and lacquers that last — not the cheapest option.">Kokybiški dažai, gruntai ir lakai, kurie tarnauja ilgai — ne pigiausi.</span></div></li>
+        <li class="rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="#E3121B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></i><div><b data-en="Price agreed upfront">Kaina suderinama iš anksto</b><span data-en="Send photos, get a clear quote. We explain the options before we start.">Atsiųskite nuotraukas — gausite aiškų pasiūlymą. Prieš pradedant paaiškiname galimybes.</span></div></li>
+        <li class="rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="#E3121B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></i><div><b data-en="Repair before replace">Pirmiausia — remontas</b><span data-en="We fix bumpers and panels instead of selling you new parts when it makes sense.">Kai įmanoma, bamperius ir detales taisome, o ne parduodame naujas.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="ba">
+  <div class="wrap">
+    <div class="eyebrow rv" data-en="Before / after">Prieš / po</div>
+    <h2 class="rv" data-en="Move your mouse to see the difference">Pajudinkite pelę — pamatysite skirtumą</h2>
+    <div class="ba rv" id="baSlider">
+      <img src="https://images.unsplash.com/photo-1795165315793-854d5acb90c7?w=1600&q=75&auto=format&fit=crop" alt="" onerror="this.remove()">
+      <img class="before" src="https://images.unsplash.com/photo-1795165315793-854d5acb90c7?w=1600&q=75&auto=format&fit=crop" alt="" onerror="this.remove()">
+      <div class="handle"></div>
+      <span class="tag l" data-en="Before">Prieš</span><span class="tag r" data-en="After">Po</span>
+    </div>
+    <p class="gal-note" data-en="Illustration only — the live site would use real Lakera before/after photos.">Tik iliustracija — tikroje svetainėje bus tikros Lakera „prieš/po“ nuotraukos.</p>
+  </div>
+</section>
+
+<section id="process" class="alt">
+  <div class="wrap">
+    <div class="eyebrow rv" data-en="How it works">Kaip tai veikia</div>
+    <h2 class="rv" data-en="From damage to like-new in 4 steps">Nuo pažeidimo iki „kaip naujo“ — 4 žingsniai</h2>
+    <div class="steps">
+      <div class="step rv"><div class="n">01</div><h3 data-en="Send photos">Atsiųskite nuotraukas</h3><p data-en="Use the form or message us. 2–3 photos of the damage are enough.">Per formą ar žinute. Užtenka 2–3 pažeidimo nuotraukų.</p></div>
+      <div class="step rv"><div class="n">02</div><h3 data-en="Get a quote">Gaukite kainą</h3><p data-en="We reply with a price range and the best repair option for your car.">Atsakome su kaina ir geriausiu remonto variantu jūsų automobiliui.</p></div>
+      <div class="step rv"><div class="n">03</div><h3 data-en="We repair & paint">Remontuojame ir dažome</h3><p data-en="Body work, preparation, paint booth, lacquer and polishing.">Kėbulo darbai, paruošimas, dažymo kamera, lakas ir poliravimas.</p></div>
+      <div class="step rv"><div class="n">04</div><h3 data-en="Pick up your car">Atsiimkite automobilį</h3><p data-en="We walk you through the result. You only pay when you're happy.">Parodome rezultatą. Mokate, kai esate patenkinti.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="wrap">
+    <div class="eyebrow rv" data-en="Our work">Mūsų darbai</div>
+    <h2 class="rv" data-en="Results speak louder">Rezultatai kalba patys</h2>
+    <div class="gal rv">
+      <figure><img src="https://images.unsplash.com/photo-1795165315793-854d5acb90c7?w=1200&q=75&auto=format&fit=crop" alt="" loading="lazy" onerror="this.remove()"><figcaption data-en="Polishing & lacquer">Poliravimas ir lakas</figcaption></figure>
+      <figure><img src="https://images.unsplash.com/photo-1786489785778-a163f38b7c87?w=700&q=75&auto=format&fit=crop" alt="" loading="lazy" onerror="this.remove()"><figcaption data-en="Bumper preparation">Bamperio paruošimas</figcaption></figure>
+      <figure><img src="https://images.unsplash.com/photo-1632823469901-5d2cfff5ba50?w=700&q=75&auto=format&fit=crop" alt="" loading="lazy" onerror="this.remove()"><figcaption data-en="Sanding before paint">Šlifavimas prieš dažymą</figcaption></figure>
+      <figure><img src="https://images.unsplash.com/photo-1727893359929-9980a2171105?w=700&q=75&auto=format&fit=crop" alt="" loading="lazy" onerror="this.remove()"><figcaption data-en="Body work">Kėbulo darbai</figcaption></figure>
+      <figure><img src="https://images.unsplash.com/photo-1761934658331-2e00b20dc6c6?w=700&q=75&auto=format&fit=crop" alt="" loading="lazy" onerror="this.remove()"><figcaption data-en="Final finish">Galutinis rezultatas</figcaption></figure>
+    </div>
+    <p class="gal-note" data-en="Demo uses illustrative photos (Unsplash). The live site would show Lakera's own 47 before/after photos.">Demonstracijoje — iliustracinės nuotraukos (Unsplash). Tikroje svetainėje — 47 Lakera darbų nuotraukos „prieš/po“.</p>
+  </div>
+</section>
+
+<section id="reviews" class="alt">
+  <div class="wrap">
+    <div class="eyebrow rv" data-en="Reviews">Atsiliepimai</div>
+    <h2 class="rv" data-en="What customers say">Ką sako klientai</h2>
+    <div class="rev">
+      <div class="score tilt rv"><b>4.9</b><div class="stars">★★★★★</div><span data-en="Average of 43 reviews on paslaugos.lt">43 atsiliepimų vidurkis paslaugos.lt</span></div>
+      <div class="themes">
+        <div class="theme tilt rv"><div class="ic">🎯</div><h3 data-en="Quality you can see">Matoma kokybė</h3><p data-en="Customers most often mention clean, precise body and paint work done quickly.">Klientai dažniausiai mini tvarkingą, tikslų kėbulo ir dažymo darbą, atliktą greitai.</p></div>
+        <div class="theme tilt rv"><div class="ic">💶</div><h3 data-en="Fair prices">Sąžiningos kainos</h3><p data-en="Many say the price was fair — and some got more work done than they paid for.">Daugelis teigia, kad kaina buvo sąžininga, o kai kurie gavo daugiau, nei sumokėjo.</p></div>
+        <div class="theme tilt rv"><div class="ic">💬</div><h3 data-en="Clear communication">Aiškus bendravimas</h3><p data-en="Patient explanations of the process and honest advice on repair options.">Kantriai paaiškinamas procesas ir sąžiningai patariama dėl remonto variantų.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="eyebrow rv">FAQ</div>
+    <h2 class="rv" data-en="Common questions">Dažni klausimai</h2>
+    <div class="faq">
+      <details class="rv"><summary data-en="How do I get a price?">Kaip sužinoti kainą?</summary><p data-en="Send 2–3 photos of the damage through the form below. We reply with a price range, usually the same day.">Atsiųskite 2–3 pažeidimo nuotraukas per formą žemiau. Atsakome su kaina, dažniausiai tą pačią dieną.</p></details>
+      <details class="rv"><summary data-en="How long does a repair take?">Kiek trunka remontas?</summary><p data-en="Small dents and headlight polishing often take one day. Panel painting usually takes 2–4 days, depending on the job.">Smulkūs įlenkimai ir žibintų poliravimas — dažnai viena diena. Detalių dažymas — paprastai 2–4 dienos, priklausomai nuo darbo.</p></details>
+      <details class="rv"><summary data-en="Will the new paint match my car's colour?">Ar dažai atitiks automobilio spalvą?</summary><p data-en="Yes — paint is mixed to your car's colour code and blended into neighbouring panels for an invisible repair.">Taip — dažai maišomi pagal spalvos kodą ir suliejami su gretimomis detalėmis, kad remontas būtų nematomas.</p></details>
+      <details class="rv"><summary data-en="Do you come to my place?">Ar atvykstate pas klientą?</summary><p data-en="Yes, for smaller jobs we offer mobile repairs and painting within about 100 km of Klaipėda.">Taip, smulkesniems darbams siūlome mobilų remontą ir dažymą iki maždaug 100 km nuo Klaipėdos.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap contact">
+    <div>
+      <div class="eyebrow rv" data-en="Contact">Kontaktai</div>
+      <h2 class="rv" data-en="Get your price today">Sužinokite kainą šiandien</h2>
+      <p class="lead rv" data-en="Fill in the form and attach photos — or just call. First-time customers get 5% off.">Užpildykite formą ir pridėkite nuotraukas — arba tiesiog paskambinkite. Pirmą kartą besikreipiantiems — 5 % nuolaida.</p>
+      <div class="info">
+        <div class="rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="#E3121B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></i><span><small data-en="Workshop">Dirbtuvės</small><span data-en="Klaipėda · mobile service within 100 km">Klaipėda · mobilios paslaugos iki 100 km</span></span></div>
+        <div class="rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="#E3121B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></i><span><small data-en="Phone">Telefonas</small>+370 6XX XXXXX</span></div>
+        <div class="rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="#E3121B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><span><small data-en="Hours">Darbo laikas</small><span data-en="Mon–Fri 8:00–18:00 · Sat by appointment">I–V 8:00–18:00 · VI pagal susitarimą</span></span></div>
+      </div>
+      <div class="pic rv"><img src="https://images.unsplash.com/photo-1761934658331-2e00b20dc6c6?w=1000&q=75&auto=format&fit=crop" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>
+    </div>
+    <form id="quote" class="rv" novalidate>
+      <h3 data-en="Request a quote">Kainos užklausa</h3>
+      <div class="row2">
+        <div><label data-en="Name">Vardas</label><input required placeholder="Jonas"></div>
+        <div><label data-en="Phone">Telefonas</label><input required type="tel" placeholder="+370"></div>
+      </div>
+      <div class="row2">
+        <div><label data-en="Car make & model">Automobilio markė ir modelis</label><input placeholder="VW Golf 2016"></div>
+        <div><label data-en="Service">Paslauga</label>
+          <select>
+            <option data-en="Body repair">Kėbulo remontas</option>
+            <option data-en="Painting">Dažymas</option>
+            <option data-en="Dent repair (PDR)">Meninis lyginimas</option>
+            <option data-en="Bumper repair">Bamperio remontas</option>
+            <option data-en="Rust repair">Rūdžių šalinimas</option>
+            <option data-en="Headlight polishing">Žibintų poliravimas</option>
+            <option data-en="Other">Kita</option>
+          </select></div>
+      </div>
+      <label data-en="Photos of the damage">Pažeidimo nuotraukos</label>
+      <label class="file" style="margin:0"><input type="file" accept="image/*" multiple hidden><span data-en="📷 Tap to add photos">📷 Spauskite ir pridėkite nuotraukas</span></label>
+      <label data-en="Describe the damage">Trumpai aprašykite pažeidimą</label>
+      <textarea data-en-ph="E.g. scratch and dent on the rear left door" placeholder="Pvz. įbrėžimas ir įlenkimas galinėse kairėse duryse"></textarea>
+      <button type="submit" class="btn red magnet" data-en="Send request">Siųsti užklausą</button>
+      <div class="sent" id="sent" data-en="Demo only — in the live site this request would go straight to Lakera's phone and email.">Tik demonstracija — tikroje svetainėje užklausa iškart pasiektų Lakera telefoną ir el. paštą.</div>
+      <p class="formnote" data-en="We usually reply the same day.">Paprastai atsakome tą pačią dieną.</p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© Lakera · <span data-en="Car body repair & painting, Klaipėda">Automobilių kėbulų remontas ir dažymas, Klaipėda</span></span>
+    <span data-en="Illustrative photos: Unsplash">Iliustracinės nuotraukos: Unsplash</span>
+  </div>
+</footer>
+
+<div class="mcall">
+  <a href="tel:+37060000000" class="btn ghost" style="background:#fff" data-en="Call">Skambinti</a>
+  <a href="#contact" class="btn red" data-en="Get a quote">Gauti kainą</a>
+</div>
+
+<script>
+  /* ---------- Language ---------- */
+  const els = [...document.querySelectorAll('[data-en]')];
+  els.forEach(el => el.dataset.lt = el.innerHTML);
+  const phs = [...document.querySelectorAll('[data-en-ph]')];
+  phs.forEach(el => el.dataset.ltPh = el.placeholder);
+  function setLang(l){
+    document.documentElement.lang = l;
+    els.forEach(el => el.innerHTML = l === 'en' ? el.dataset.en : el.dataset.lt);
+    phs.forEach(el => el.placeholder = l === 'en' ? el.dataset.enPh : el.dataset.ltPh);
+    document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
+    try { localStorage.setItem('lakeraLang', l); } catch(e) {}
+  }
+  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  let start = 'lt';
+  try { start = localStorage.getItem('lakeraLang') || 'lt'; } catch(e) {}
+  setLang(start);
+  document.getElementById('quote').addEventListener('submit', e => { e.preventDefault(); document.getElementById('sent').style.display = 'block'; });
+
+  const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  /* ---------- Sticky nav shadow ---------- */
+  const nav = document.querySelector('header.nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 10), {passive:true});
+
+  /* ---------- Scroll reveal + counters ---------- */
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    const sibs = [...el.parentNode.children].filter(c => c.classList.contains('rv'));
+    el.style.transitionDelay = Math.min(sibs.indexOf(el), 6) * 70 + 'ms';
+    el.classList.add('in');
+    el.querySelectorAll('.count').forEach(countUp);
+    io.unobserve(el);
+  }), {threshold:.12});
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+  function countUp(el){
+    const to = parseFloat(el.dataset.to), dec = +el.dataset.dec || 0, t0 = performance.now(), d = 1400;
+    (function tick(t){
+      const p = Math.min((t - t0) / d, 1), v = to * (1 - Math.pow(1 - p, 3));
+      el.textContent = v.toFixed(dec);
+      if (p < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  /* ---------- Before / after slider (follows mouse, drag on touch) ---------- */
+  const ba = document.getElementById('baSlider');
+  function setPos(x){ const r = ba.getBoundingClientRect(); ba.style.setProperty('--pos', Math.max(2, Math.min(98, (x - r.left) / r.width * 100)) + '%'); }
+  ba.addEventListener('pointermove', e => setPos(e.clientX));
+  ba.addEventListener('pointerdown', e => setPos(e.clientX));
+
+  if (fine && !calm) {
+    /* ---------- Custom cursor ---------- */
+    document.body.classList.add('has-cursor');
+    const dot = document.querySelector('.cur-dot'), ring = document.querySelector('.cur-ring');
+    let mx = innerWidth/2, my = innerHeight/2, rx = mx, ry = my;
+    addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; dot.style.transform = `translate(${mx}px,${my}px) translate(-50%,-50%)`; });
+    (function loop(){ rx += (mx - rx) * .18; ry += (my - ry) * .18; ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`; requestAnimationFrame(loop); })();
+    document.addEventListener('mouseover', e => {
+      ring.classList.toggle('hover', !!e.target.closest('a,button,summary,.file,.svc,.gal figure,input,select,textarea'));
+      ring.classList.toggle('drag', !!e.target.closest('#baSlider'));
+    });
+    document.addEventListener('mouseleave', () => document.body.classList.remove('has-cursor'));
+    document.addEventListener('mouseenter', () => document.body.classList.add('has-cursor'));
+
+    /* ---------- Magnetic buttons + inner glow ---------- */
+    document.querySelectorAll('.magnet').forEach(b => {
+      b.addEventListener('mousemove', e => {
+        const r = b.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+        b.style.setProperty('--bx', x + 'px'); b.style.setProperty('--by', y + 'px');
+        b.style.transform = `translate(${(x - r.width/2) * .25}px,${(y - r.height/2) * .35}px)`;
+      });
+      b.addEventListener('mouseleave', () => b.style.transform = '');
+    });
+
+    /* ---------- 3D tilt cards + glare ---------- */
+    document.querySelectorAll('.tilt').forEach(c => {
+      c.addEventListener('mousemove', e => {
+        const r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        c.style.transition = 'transform .08s, box-shadow .35s, opacity .8s';
+        c.style.transform = `perspective(900px) rotateX(${(.5 - py) * 9}deg) rotateY(${(px - .5) * 11}deg) translateY(-4px)`;
+        c.style.setProperty('--mx', px * 100 + '%'); c.style.setProperty('--my', py * 100 + '%');
+      });
+      c.addEventListener('mouseleave', () => { c.style.transition = ''; c.style.transform = ''; });
+    });
+
+    /* ---------- Gallery light follow ---------- */
+    document.querySelectorAll('.gal figure').forEach(f => f.addEventListener('mousemove', e => {
+      const r = f.getBoundingClientRect();
+      f.style.setProperty('--mx', (e.clientX - r.left) + 'px'); f.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }));
+
+    /* ---------- Parallax image stack ---------- */
+    const stack = document.getElementById('stack');
+    stack.addEventListener('mousemove', e => {
+      const r = stack.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+      stack.querySelectorAll('.layer').forEach(l => { const d = +l.dataset.depth; l.style.transform = `translate(${px * d}px,${py * d}px)`; });
+    });
+    stack.addEventListener('mouseleave', () => stack.querySelectorAll('.layer').forEach(l => l.style.transform = ''));
+
+    /* ---------- Hero: parallax, spotlight, paint-spray trail ---------- */
+    const hero = document.querySelector('.hero'), bg = hero.querySelector('.bg');
+    const cv = document.getElementById('spray'), ctx = cv.getContext('2d');
+    let parts = [], last = null;
+    function size(){ const r = hero.getBoundingClientRect(); cv.width = r.width * devicePixelRatio; cv.height = r.height * devicePixelRatio; ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
+    size(); addEventListener('resize', size);
+    const cols = ['227,18,27','255,59,48','255,122,69','255,180,0'];
+    hero.addEventListener('mousemove', e => {
+      const r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      hero.style.setProperty('--hx', x + 'px'); hero.style.setProperty('--hy', y + 'px');
+      bg.style.transform = `translate(${(x / r.width - .5) * -30}px,${(y / r.height - .5) * -20}px) scale(1.03)`;
+      const speed = last ? Math.hypot(x - last.x, y - last.y) : 0; last = {x, y};
+      const n = Math.min(6, 1 + speed / 6);
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, s = Math.random() * 1.6;
+        parts.push({x: x + Math.cos(a) * Math.random() * 10, y: y + Math.sin(a) * Math.random() * 10, vx: Math.cos(a) * s, vy: Math.sin(a) * s + .2, r: 1.5 + Math.random() * 4, life: 1, c: cols[(Math.random() * cols.length) | 0]});
+      }
+      if (parts.length > 400) parts.splice(0, parts.length - 400);
+    });
+    hero.addEventListener('mouseleave', () => { last = null; bg.style.transform = ''; });
+    (function draw(){
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      parts = parts.filter(p => (p.life -= .018) > 0);
+      for (const p of parts) {
+        p.x += p.vx; p.y += p.vy; p.vx *= .96; p.vy *= .96;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.6 + p.life * .4), 0, 7);
+        ctx.fillStyle = `rgba(${p.c},${p.life * .55})`; ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    })();
+  }
+</script>
+</body>
+</html>
